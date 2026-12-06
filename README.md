@@ -2,11 +2,25 @@
 
 <img width="26" height="26" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/wave.gif" width="27px"> **Hi! I'm Azuma**
 
+Software engineer based in Fukuoka, Japan.  
+I build mobile and web apps with Swift and TypeScript (React, React Native, Next.js), and write about what I learn on my blog.
 
 [![Blog](https://img.shields.io/website?color=2D2D2D&style=flat-square&up_message=AzumaBlog&url=https%3A%2F%2Fmax.storyie.com%2F)](https://max.storyie.com/)
 [![GitHub followers](https://img.shields.io/github/followers/azuma317?color=333&label=Follow&logo=github&logoColor=fff&style=flat-square)](https://github.com/azuma317?tab=followers)
-[![Twitter Follow](https://img.shields.io/static/v1?message=Twitter&color=333&label=@azumax_develop&logo=twitter&logoColor=fff&style=flat-square)](https://twitter.com/azumax_develop)
-<br><br><br><br>
+[![X](https://img.shields.io/static/v1?message=X&color=333&label=@azumax_develop&logo=x&logoColor=fff&style=flat-square)](https://x.com/azumax_develop)
+
+<br clear="left">
+
+### 🛠 Tech Stack
+
+![Swift](https://img.shields.io/badge/Swift-F05138?style=flat-square&logo=swift&logoColor=fff)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=fff)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![React Native](https://img.shields.io/badge/React_Native-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![Next.js](https://img.shields.io/badge/Next.js-000?style=flat-square&logo=nextdotjs&logoColor=fff)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square&logo=nodedotjs&logoColor=fff)
+![Laravel](https://img.shields.io/badge/Laravel-FF2D20?style=flat-square&logo=laravel&logoColor=fff)
+
 ---
 
 ### :zap: Recent Activity
