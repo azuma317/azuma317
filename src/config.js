@@ -4,3 +4,8 @@ export const activity = {
   gitUsername: "azuma317",
   maxLines: 10,
 };
+
+export const skyline = {
+  path: "./profile/skyline.svg",
+  referenceDays: 90,
+};

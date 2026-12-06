@@ -27,6 +27,10 @@ I build mobile and web apps with Swift and TypeScript (React, React Native, Next
 
 ---
 
+### 🌃 This Week
+
+![Weekly contributions skyline](profile/skyline.svg)
+
 ### :zap: Recent Activity
 
 <!--START_SECTION:activity-->
