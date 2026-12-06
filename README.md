@@ -9,9 +9,6 @@
 <br><br><br><br>
 ---
 
-### 📊 Github Statistics
-![GitHub Status](profile/stats.svg)
-
 ### :zap: Recent Activity
 
 <!--START_SECTION:activity-->
