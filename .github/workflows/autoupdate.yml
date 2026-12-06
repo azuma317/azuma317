@@ -33,14 +33,14 @@ jobs:
    - name: ✨ Generate README.md
      run: pnpm run build
      env:
-      GITHUB_TOKEN: ${{ secrets.GH_TOKEN }}
+      GITHUB_TOKEN: ${{ github.token }}
    - name: 📊 Generate Stats Card
      uses: readme-tools/github-readme-stats-action@v1
      with:
       card: stats
       options: "username=azuma317&count_private=true&show_icons=true&show=reviews,prs_merged,prs_merged_percentage&theme=dracula"
       path: profile/stats.svg
-      token: ${{ secrets.GH_TOKEN }}
+      token: ${{ github.token }}
    - name: 🚀 Save changes
      run: |
       if [[ "$(git status --porcelain)" != "" ]]; then
