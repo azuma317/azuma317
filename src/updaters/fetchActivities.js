@@ -7,7 +7,13 @@ export async function fetchActivities(username) {
   const capitalize = (str) => str.slice(0, 1).toUpperCase() + str.slice(1);
   const toUrlFormat = (item, branch, repoPublic) => {
     if (typeof item === "object") {
-      return Object.hasOwnProperty.call(item.payload, "issue") ? (repoPublic ? `[\`#${item.payload.issue.number}\`](https://github.com/${item.repo.name}/issues/${item.payload.issue.number} '${(item.payload.issue.title ?? "").replace(/'/g, "\\'")}')` : `\`#${item.payload.issue.number}\``) : repoPublic ? `[\`#${item.payload.pull_request.number}\`](https://github.com/${item.repo.name}/pull/${item.payload.pull_request.number} '${(item.payload.pull_request.title ?? "").replace(/'/g, "\\'")}')` : `\`#${item.payload.pull_request.number}\``;
+      const isIssue = Object.hasOwnProperty.call(item.payload, "issue");
+      const target = isIssue ? item.payload.issue : item.payload.pull_request;
+      const number = target.number ?? item.payload.number;
+      // The events API no longer includes titles in some payloads: skip the tooltip when there is none.
+      const tooltip = target.title ? ` '${target.title.replace(/'/g, "\\'")}'` : "";
+      if (!repoPublic) return `\`#${number}\``;
+      return `[\`#${number}\`](https://github.com/${item.repo.name}/${isIssue ? "issues" : "pull"}/${number}${tooltip})`;
     }
     return `[${branch ? `\`${branch}\`` : item}](https://github.com/${item}${branch ? `/tree/${branch}` : ""})`;
   };
@@ -35,7 +41,9 @@ export async function fetchActivities(username) {
     },
     PullRequestEvent: (item) => {
       const emoji = item.payload.action === "opened" ? actionIcon("pr-open", "✅") : actionIcon("pr-close", "❌");
-      const line = item.payload.pull_request.merged ? `${actionIcon("merge", "🎉")} Merged` : `${emoji} ${capitalize(item.payload.action)}`;
+      // Newer payloads report a merge as action "merged" without pull_request.merged.
+      const merged = item.payload.action === "merged" || item.payload.pull_request.merged;
+      const line = merged ? `${actionIcon("merge", "🎉")} Merged` : `${emoji} ${capitalize(item.payload.action)}`;
       return `${line} PR ${toUrlFormat(item, null, item.public)} in ${toUrlFormat(item.repo.name, null, item.public)}`;
     },
     PullRequestReviewEvent: (item) => {
