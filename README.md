@@ -34,7 +34,7 @@ I build mobile and web apps with Swift and TypeScript (React, React Native, Next
 ### :zap: Recent Activity
 
 <!--START_SECTION:activity-->
-`[11/17 05:33]` <a href="https://github.com/azuma317" title="⭐"><img alt="⭐" src="https://github.com/azuma317/azuma317/raw/main/src/images/icons/star.png" align="top" height="18"></a> Starred repository [block/buzz](https://github.com/block/buzz)
+`[12/20 02:02]` <a href="https://github.com/azuma317" title="❌"><img alt="❌" src="https://github.com/azuma317/azuma317/raw/main/src/images/icons/pr-close.png" align="top" height="18"></a> Merged PR [`#1`](https://github.com/azuma317/azuma317/pull/1 '') in [azuma317/azuma317](https://github.com/azuma317/azuma317)<br>`[12/20 01:58]` <a href="https://github.com/azuma317" title="✅"><img alt="✅" src="https://github.com/azuma317/azuma317/raw/main/src/images/icons/pr-open.png" align="top" height="18"></a> Opened PR [`#1`](https://github.com/azuma317/azuma317/pull/1 '') in [azuma317/azuma317](https://github.com/azuma317/azuma317)
 <!--END_SECTION:activity-->
 
 ---
