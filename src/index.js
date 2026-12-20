@@ -10,9 +10,10 @@ const readme = readFileSync("./README.md", "utf8");
 
 const [activityList] = await Promise.all([fetchActivities(activity.gitUsername)]);
 
-const readmeActivity = `${readme.substring(0, readme.indexOf(activity.open) + activity.open.length)}\n${activityList.join("<br>")}\n${readme.substring(readme.indexOf(activity.close))}`;
-
-writeFileSync("./README.md", readmeActivity.trim());
+if (activityList?.length) {
+  const readmeActivity = `${readme.substring(0, readme.indexOf(activity.open) + activity.open.length)}\n${activityList.join("<br>")}\n${readme.substring(readme.indexOf(activity.close))}`;
+  writeFileSync("./README.md", readmeActivity.trim());
+}
 
 // The skyline is decorative: if the calendar cannot be read, keep the previous image instead of failing the run.
 try {

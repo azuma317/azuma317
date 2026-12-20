@@ -87,7 +87,8 @@ export async function fetchActivities(username) {
       })
       .filter((item) => (item ? !item.match(/^`\[\d{1,2}\/\d{1,2} \d{1,2}:\d{2}]` undefined$/) : false))
       .slice(0, activity.maxLines || 15);
-    if (!content.length) throw new Error("No events found!");
+    // Recent activity may all be in private repositories: keep the current README section instead of failing the run.
+    if (!content.length) console.warn("::warning:: [Activity] No public events found, keeping the current activity section.");
     // if (content.length < 5) throw new Error("Found less than 5 activities!");
   });
   return content;
