@@ -7,8 +7,9 @@ GitHub プロフィール用の公開リポジトリです。`README.md` はそ�
 ## 構成
 
 - `src/index.js`: ビルドの入口。`src/config.js` に設定があります
-- `src/updaters/`: 公開アクティビティとコントリビューションの取得
+- `src/updaters/`: 公開アクティビティとコントリビューションの取得、README の区間置換（`replaceSection.js`）
 - `src/svg/`: `profile/skyline.svg` の描画
+- `test/`: `pnpm test`（`node --test`）で実行するテスト
 - `src/images/`: README と activity 区間が公開 URL で参照する画像。移動や改名をするとリンクが切れます（`icons/` は `actionIcon("<name>", ...)` から参照されます）
 - `.github/workflows/autoupdate.yml`: 毎時ビルドし、差分を `main` に push します
 
@@ -26,7 +27,7 @@ pnpm test
 pnpm run build
 ```
 
-`pnpm run build` には `GITHUB_TOKEN` が必要です（`.env.example` を参照）。
+npm の依存パッケージはありません。Node と pnpm のバージョンは `.tool-versions` を参照してください。`GITHUB_TOKEN` は任意です（API のレート制限を緩めるため。`.env` に置けば読み込まれます）。
 
 ## 注意
 
