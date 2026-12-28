@@ -1,13 +1,13 @@
-<img width="170" height="170" align="left" style="float: left; margin: 0 10px 0 0; border-radius: 50%;" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/me.jpg">  
+<img width="170" height="170" align="left" alt="Azuma's avatar" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/me.jpg">
 
-<img width="26" height="26" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/wave.gif" width="27px"> **Hi! I'm Azuma**
+## <img width="26" height="26" alt="👋" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/wave.gif"> Hi! I'm Azuma
 
 Software engineer based in Fukuoka, Japan.  
 I build mobile and web apps with Swift and TypeScript (React, React Native, Next.js), and write about what I learn on my blog.
 
 [![Blog](https://img.shields.io/website?color=2D2D2D&style=flat-square&up_message=AzumaBlog&url=https%3A%2F%2Fmax.storyie.com%2F)](https://max.storyie.com/)
 [![GitHub followers](https://img.shields.io/github/followers/azuma317?color=333&label=Follow&logo=github&logoColor=fff&style=flat-square)](https://github.com/azuma317?tab=followers)
-[![X](https://img.shields.io/static/v1?message=X&color=333&label=@azumax_develop&logo=x&logoColor=fff&style=flat-square)](https://x.com/azumax_develop)
+[![X: @azumax_develop](https://img.shields.io/static/v1?message=X&color=333&label=@azumax_develop&logo=x&logoColor=fff&style=flat-square)](https://x.com/azumax_develop)
 
 <br clear="left">
 
