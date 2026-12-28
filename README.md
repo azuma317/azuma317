@@ -1,6 +1,6 @@
 <img width="170" height="170" align="left" alt="Azuma's avatar" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/me.jpg">
 
-## <img width="26" height="26" alt="👋" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/wave.gif"> Hi! I'm Azuma
+### <img width="26" height="26" alt="👋" src="https://raw.githubusercontent.com/azuma317/azuma317/main/src/images/wave.gif"> Hi! I'm Azuma
 
 Software engineer based in Fukuoka, Japan.  
 I build mobile and web apps with Swift and TypeScript (React, React Native, Next.js), and write about what I learn on my blog.
