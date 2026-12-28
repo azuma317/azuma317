@@ -15,6 +15,8 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WIDTHS = [58, 56, 50, 60, 52, 56, 48];
 const ROOFS = ["flat", "flat", "step", "tank", "antenna", "step", "flat"];
 
+// With reduced motion the moon rests as a full moon high in the sky, between two buildings.
+// Its unanimated pose would be a new moon hidden behind the horizon.
 const STYLE = `
 text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 .tw{animation:tw 2.4s ease-in-out infinite}
@@ -34,7 +36,7 @@ text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helveti
 @keyframes moon-right{0%{opacity:1}50%{opacity:0}100%{opacity:0}}
 @keyframes moon-left{0%{opacity:0}50%{opacity:1}100%{opacity:1}}
 @keyframes moon-glow{0%,100%{opacity:.04}50%{opacity:.13}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.moon-x{transform:translateX(265px)}.moon-y{transform:translateY(-102px)}.moon-term{fill:#f4e7b0}.moon-glow{opacity:.13}}
 `.trim();
 
 const rnd = (i, j) => {
@@ -43,6 +45,8 @@ const rnd = (i, j) => {
 };
 const n = (v) => Number(v.toFixed(2));
 const xOf = (i) => 90 + i * 90;
+const weekdayOf = (date) => new Date(`${date}T00:00:00Z`).getUTCDay();
+const contributions = (count) => `${count} contribution${count === 1 ? "" : "s"}`;
 
 function tag(name, attrs, body) {
   const a = Object.entries(attrs)
@@ -114,7 +118,7 @@ function building(day, i, ratio, isToday) {
       tag("circle", { cx: x, cy: 146, r: 3, fill: "#f7c948" }),
     ].join("");
   }
-  const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+  const weekday = weekdayOf(day.date);
   const w = WIDTHS[weekday];
   const roof = ROOFS[weekday];
   const bx = x - w / 2;
@@ -175,7 +179,11 @@ export function renderSkyline(days, { referenceDays = 90 } = {}) {
   const ratio = (count) => (count > 0 ? Math.min(1, Math.sqrt(count / reference)) : 0);
   const total = week.reduce((sum, d) => sum + d.count, 0);
   const streak = currentStreak(days);
-  const summary = `${total} contributions in the last 7 days: ${week.map((d) => d.count).join(", ")}.`;
+  const heading = `${contributions(total)} in the last 7 days`;
+  const streakText = streak > 0 ? `${streak}-day streak` : "No streak yet";
+  const names = week.map((d, i) => (i === 6 ? "Today" : WEEKDAYS[weekdayOf(d.date)]));
+  // Text alternative: everything the image shows as text.
+  const summary = `${heading}: ${week.map((d, i) => `${names[i]} ${d.count}`).join(", ")}. ${streakText}.`;
 
   const body = [
     tag("title", {}, "Weekly contributions skyline"),
@@ -186,13 +194,12 @@ export function renderSkyline(days, { referenceDays = 90 } = {}) {
     moon(),
     backdrop(),
     week.map((d, i) => building(d, i, ratio(d.count), i === 6)).join(""),
-    text(24, 30, `${total} contributions this week`, TEXT, "start", 15, 700),
-    text(696, 30, streak > 0 ? `${streak}-day streak` : "No streak yet", SUB, "end", 13),
+    text(24, 30, heading, TEXT, "start", 15, 700),
+    text(696, 30, streakText, SUB, "end", 13),
     week
       .map((d, i) => {
         const isToday = i === 6;
-        const name = isToday ? "Today" : WEEKDAYS[new Date(`${d.date}T00:00:00Z`).getUTCDay()];
-        return text(xOf(i), 192, name, isToday ? TEXT : SUB, "middle", 12, isToday ? 700 : undefined) + text(xOf(i), 208, String(d.count), SUB, "middle", 12);
+        return text(xOf(i), 192, names[i], isToday ? TEXT : SUB, "middle", 12, isToday ? 700 : undefined) + text(xOf(i), 208, String(d.count), SUB, "middle", 12);
       })
       .join(""),
   ].join("");

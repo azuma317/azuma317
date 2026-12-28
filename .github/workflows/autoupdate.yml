@@ -1,45 +1,65 @@
 name: Update readme
 
 on:
- schedule:
-  - cron: "0 * * * *"
- workflow_dispatch:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# Never run two updates at once, and let a running one finish its push.
+concurrency:
+  group: autoupdate
+  cancel-in-progress: false
 
 jobs:
- main:
-  name: ✨ README Stats
-  runs-on: ubuntu-latest
-  strategy:
-   fail-fast: false
-   matrix:
-    language: ["javascript"]
-    node: ["22.x"]
-  steps:
-   - name: 🧱 Checkout repository
-     uses: actions/checkout@v5
-     with:
-      fetch-depth: 1
-   - name: 🔩 Setup PNPM
-     uses: pnpm/action-setup@v4
-     with:
-      version: 10.28.1
-   - name: 🔩 Setup Node ${{ matrix.node }}
-     uses: actions/setup-node@v5
-     with:
-      node-version: ${{ matrix.node }}
-      cache: "pnpm"
-   - name: 🚀 Install dependencies
-     run: pnpm install
-   - name: ✨ Generate README.md
-     run: pnpm run build
-     env:
-      GITHUB_TOKEN: ${{ github.token }}
-   - name: 🚀 Save changes
-     run: |
-      if [[ "$(git status --porcelain)" != "" ]]; then
-      git config user.name AzumaBot
-      git config user.email azuma317.bot@azm.azm
-      git add .
-      git commit -m "[Bot] Update blog feed and activity"
-      git push -f
-      fi
+  main:
+    name: ✨ README Stats
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # push the regenerated files
+    steps:
+      - name: 🧱 Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # a manual run from another branch must not push that branch to main
+
+      - name: 🔩 Setup PNPM # version comes from packageManager in package.json
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: 🔩 Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+
+      - name: 🚀 Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: ✨ Generate README.md
+        run: pnpm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: 🚀 Save changes
+        run: |
+          git config user.name AzumaBot
+          git config user.email azuma317.bot@azm.azm
+          git add -- README.md profile/skyline.svg
+          if git diff --cached --quiet; then
+            echo "No changes to save."
+            exit 0
+          fi
+          git commit -m "[Bot] Update blog feed and activity"
+
+          # Without -f the push is rejected if main moved during the run, so other commits are never overwritten.
+          # Everything is regenerated on the next run, so skipping this update is harmless.
+          if git push origin HEAD:main; then
+            exit 0
+          fi
+          git fetch --depth=1 origin main
+          if [ "$(git rev-parse FETCH_HEAD)" = "$(git rev-parse HEAD^)" ]; then
+            echo "::error::Push failed although main did not move."
+            exit 1
+          fi
+          echo "::warning::main moved during the run; skipped this update, the next run will retry."
