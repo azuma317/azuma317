@@ -1,9 +1,10 @@
 // Reads the public contribution calendar. No token is needed, and the counts
 // include private contributions when the profile is set to show them.
 export async function fetchContributions(username) {
-  if (!username) throw new Error("You must provide a Github username!");
+  if (!username) throw new Error("You must provide a GitHub username!");
   const res = await fetch(`https://github.com/users/${username}/contributions`, {
     headers: { "X-Requested-With": "XMLHttpRequest" },
+    signal: AbortSignal.timeout(30_000),
   });
   if (!res.ok) throw new Error(`Failed to fetch contributions: HTTP ${res.status}`);
   const html = await res.text();
