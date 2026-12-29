@@ -9,6 +9,9 @@ node_modules/
 # ログ
 *.log
 
+# プレビューの出力（pnpm run preview で再生成）
+preview/dist/
+
 # OS・ローカル作業用
 .DS_Store
 .claude/settings.local.json

@@ -11,9 +11,13 @@ const GROUND = "#0a1320";
 const TEXT = "#e6edf3";
 const SUB = "#9fb3c8";
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-// Building width and roof shape per weekday (Sun..Sat).
-const WIDTHS = [58, 56, 50, 60, 52, 56, 48];
+// Every building has the same width, so only its height and its lit windows tell how busy the day was.
+const WIDTH = 56;
+// Roof shape per weekday (Sun..Sat).
 const ROOFS = ["flat", "flat", "step", "tank", "antenna", "step", "flat"];
+// A day up to this many times the usual level still raises the scale. Beyond that the scale stops growing,
+// so one extreme day does not flatten every other building.
+const SPIKE_LIMIT = 4;
 
 // With reduced motion the moon rests as a full moon high in the sky, between two buildings.
 // Its unanimated pose would be a new moon hidden behind the horizon.
@@ -118,9 +122,8 @@ function building(day, i, ratio, isToday) {
       tag("circle", { cx: x, cy: 146, r: 3, fill: "#f7c948" }),
     ].join("");
   }
-  const weekday = weekdayOf(day.date);
-  const w = WIDTHS[weekday];
-  const roof = ROOFS[weekday];
+  const w = WIDTH;
+  const roof = ROOFS[weekdayOf(day.date)];
   const bx = x - w / 2;
   const bh = 16 + ratio * 100;
   const top = HORIZON - bh;
@@ -138,9 +141,17 @@ function building(day, i, ratio, isToday) {
   const cols = Math.floor((w - 6) / 16);
   const margin = (w - (cols * 10 + (cols - 1) * 6)) / 2;
   const rows = Math.floor((bh - 10) / 14);
+  // The share of lit windows is the ratio, so a busier day never has fewer of them. The seeded order only picks which ones.
+  const windows = rows * cols;
+  const seed = (k) => rnd(i * 7 + Math.floor(k / cols), (k % cols) + 11);
+  const litWindows = new Set(
+    Array.from({ length: windows }, (_, k) => k)
+      .sort((a, b) => seed(a) - seed(b))
+      .slice(0, Math.max(1, Math.round(ratio * windows))),
+  );
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < cols; col++) {
-      const lit = rnd(i * 7 + row, col + 11) < ratio;
+      const lit = litWindows.has(row * cols + col);
       const twinkle = lit && rnd(i * 13 + row, col + 29) < 0.3;
       out.push(
         tag("rect", {
@@ -170,13 +181,21 @@ function currentStreak(days) {
   return streak;
 }
 
+// The counts that set the heights. `usual` is the 90th percentile of the days with contributions in the reference period.
+// `full`, the count drawn at full height, is the busiest day of the week, so a busier day always gets a taller building.
+// It is never below the usual level, so a quiet week stays low, and never above SPIKE_LIMIT times that level.
+export function scaleOf(days, { referenceDays = 90 } = {}) {
+  const active = days.slice(-referenceDays).map((d) => d.count).filter((count) => count > 0).sort((a, b) => a - b);
+  const usual = active.length ? active[Math.floor((active.length - 1) * 0.9)] : 1;
+  const busiest = Math.max(...days.slice(-7).map((d) => d.count));
+  return { usual, full: Math.min(Math.max(usual, busiest), usual * SPIKE_LIMIT) };
+}
+
 // `days` is the full calendar, oldest first: [{ date: "YYYY-MM-DD", count }].
 export function renderSkyline(days, { referenceDays = 90 } = {}) {
   const week = days.slice(-7);
-  // 90th percentile rather than the maximum, so one unusually busy day does not flatten every other building.
-  const recent = days.slice(-referenceDays).map((d) => d.count).sort((a, b) => a - b);
-  const reference = Math.max(1, recent[Math.floor((recent.length - 1) * 0.9)]);
-  const ratio = (count) => (count > 0 ? Math.min(1, Math.sqrt(count / reference)) : 0);
+  const { full } = scaleOf(days, { referenceDays });
+  const ratio = (count) => (count > 0 ? Math.min(1, Math.sqrt(count / full)) : 0);
   const total = week.reduce((sum, d) => sum + d.count, 0);
   const streak = currentStreak(days);
   const heading = `${contributions(total)} in the last 7 days`;

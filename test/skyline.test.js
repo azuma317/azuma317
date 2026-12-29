@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { renderSkyline } from "../src/svg/skyline.js";
+import { scenarios } from "../preview/scenarios.js";
+import { renderSkyline, scaleOf } from "../src/svg/skyline.js";
 
 // Consecutive days ending on `end`, oldest first.
 const calendar = (counts, end = "2026-06-17") =>
@@ -9,8 +10,19 @@ const texts = (svg) => [...svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)].map((
 const attributes = (s) => Object.fromEntries([...s.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, k, v]) => [k, v]));
 const elements = (svg, name) => [...svg.matchAll(new RegExp(`<${name} ([^>]*?)/?>`, "g"))].map((m) => attributes(m[1]));
 const label = (svg) => svg.match(/aria-label="([^"]*)"/)[1];
-// Buildings are the only rects with this fill that reach down to the horizon (y = 172).
-const buildings = (svg) => elements(svg, "rect").filter((r) => r.fill === "#1f3350" && Number(r.y) + Number(r.height) === 172);
+// Buildings are the only rects with this fill that reach down to the horizon (y = 172). Both numbers are rounded to 2 decimals.
+const buildings = (svg) => elements(svg, "rect").filter((r) => r.fill === "#1f3350" && Math.abs(Number(r.y) + Number(r.height) - 172) < 0.02);
+// What is drawn for each of the last 7 days, oldest first: the height of its building, its windows and how many of them are lit.
+function drawn(days) {
+  const svg = renderSkyline(days);
+  const windows = elements(svg, "rect").filter((r) => r.width === "10" && r.height === "8");
+  return days.slice(-7).map(({ count }, i) => {
+    const b = buildings(svg).find((r) => Math.round((Number(r.x) + Number(r.width) / 2 - 90) / 90) === i);
+    const own = b ? windows.filter((r) => Number(r.x) > Number(b.x) && Number(r.x) < Number(b.x) + Number(b.width)) : [];
+    return { count, height: b ? Number(b.height) : 0, windows: own.length, lit: own.filter((r) => r.fill === "#f7c948").length };
+  });
+}
+const scenario = (name) => scenarios.find((s) => s.name === name).days;
 
 // Deterministic pseudo-random calendars mixing empty days, normal days and spikes.
 function randomCalendars(runs) {
@@ -34,7 +46,7 @@ const edgeCases = {
   "shorter than referenceDays": calendar([0, 3, 0, 9, 0, 0, 1, 2, 4, 0]),
   "across new year": calendar([1, 2, 3, 4, 5, 6, 7], "2027-01-03"),
 };
-const allCases = [...Object.values(edgeCases), ...randomCalendars(200)];
+const allCases = [...Object.values(edgeCases), ...scenarios.map((s) => s.days), ...randomCalendars(200)];
 
 test("never emits NaN, Infinity or undefined, and never a negative size", () => {
   for (const days of allCases) {
@@ -54,11 +66,61 @@ test("buildings stay between the heading and the horizon", () => {
   }
 });
 
-test("a busier day never gets a shorter building", () => {
-  const counts = [1, 2, 5, 10, 20, 100, 99999];
-  const heights = buildings(renderSkyline(calendar(counts))).map((b) => Number(b.height));
-  assert.equal(heights.length, counts.length);
-  assert.deepEqual(heights, [...heights].sort((a, b) => a - b));
+test("full height is the busiest day of the week, between the usual level and four times that level", () => {
+  assert.deepEqual(scaleOf(scenario("busy-week")), { usual: 289, full: 776 });
+  assert.deepEqual(scaleOf(scenario("ordinary-week")), { usual: 60, full: 60 });
+  assert.deepEqual(scaleOf(scenario("spike")), { usual: 60, full: 240 });
+  // Days without contributions say nothing about the usual level.
+  assert.deepEqual(scaleOf(scenario("after-a-break")), { usual: 12, full: 40 });
+  assert.deepEqual(scaleOf(edgeCases["all zero"]), { usual: 1, full: 1 });
+  assert.deepEqual(scaleOf(calendar([5, 5, 5, 5, 5, 5, 5, 5, 5, 40]), { referenceDays: 3 }), { usual: 5, full: 20 });
+});
+
+test("a busier day never gets a shorter building or fewer lit windows", () => {
+  for (const days of allCases) {
+    const week = drawn(days).sort((a, b) => a.count - b.count);
+    week.slice(1).forEach((day, i) => {
+      assert.ok(day.height >= week[i].height, `${day.count} is shorter than ${week[i].count}`);
+      assert.ok(day.lit >= week[i].lit, `${day.count} has fewer lit windows than ${week[i].count}`);
+    });
+  }
+});
+
+test("a busier day gets a taller building in every sample week", () => {
+  for (const { name, days } of scenarios) {
+    const week = drawn(days).sort((a, b) => a.count - b.count);
+    week.slice(1).forEach((day, i) => {
+      if (day.count > week[i].count) assert.ok(day.height > week[i].height, `${name}: ${day.count} is not taller than ${week[i].count}`);
+    });
+  }
+});
+
+test("in the week of 2026-12-28, Thursday (420) is taller than Wednesday (307) and only Friday is at full height", () => {
+  const week = drawn(scenario("busy-week"));
+  assert.deepEqual(week.map((d) => d.count), [273, 307, 420, 776, 295, 101, 185]);
+  assert.ok(week[2].height > week[1].height + 10);
+  assert.ok(week[2].lit > week[1].lit);
+  assert.deepEqual(week.filter((d) => d.height === 116).map((d) => d.count), [776]);
+});
+
+test("days beyond the limit share the full height, and the other days keep a readable size", () => {
+  const week = drawn(calendar([...Array(83).fill(10), 10, 10, 10, 10, 10, 50, 5000]));
+  assert.deepEqual(week.map((d) => d.height), [66, 66, 66, 66, 66, 116, 116]);
+});
+
+test("every building has the same width, whatever the weekday", () => {
+  const widths = allCases.flatMap((days) => buildings(renderSkyline(days)).map((b) => b.width));
+  assert.ok(widths.length > 7);
+  assert.equal(new Set(widths).size, 1);
+});
+
+test("a day with contributions always has a building, and a lit window as soon as it has windows", () => {
+  for (const days of allCases) {
+    for (const day of drawn(days)) {
+      assert.equal(day.height > 0, day.count > 0);
+      if (day.windows) assert.ok(day.lit >= 1, `${day.count} has no lit window`);
+    }
+  }
 });
 
 test("same input gives the same SVG and the input is not modified", () => {
