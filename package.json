@@ -12,6 +12,7 @@
   },
   "scripts": {
     "build": "node --env-file-if-exists=.env src/index.js",
+    "preview": "node preview/build.js",
     "test": "node --test"
   },
   "engines": {
